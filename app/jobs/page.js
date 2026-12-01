@@ -4,7 +4,7 @@ import RoleCard from '@/components/RoleCard';
 import CareButton from '@/components/CareButton';
 import JobsRefreshPing from '@/components/JobsRefreshPing';
 import { listJobs } from '@/lib/queries';
-import { caredProblemIds, listCaredProblems, listRoles, pickerProblems, roleFacets, jobsStats, problemsWithRoles, problemsAwaitingMatches } from '@/lib/roles';
+import { topTechCompanies, caredProblemIds, listCaredProblems, listRoles, pickerProblems, roleFacets, jobsStats, problemsWithRoles, problemsAwaitingMatches } from '@/lib/roles';
 import { getUserId } from '@/lib/auth';
 import { FREE_MATCHES, PLANS, inr, plusStatus } from '@/lib/plus';
 import { features } from '@/lib/features';
@@ -50,6 +50,7 @@ export default async function JobsPage({ searchParams }) {
   const remote = searchParams.remote === '1';
   const level = searchParams.level === 'fresher' ? 'fresher' : null;
   const city = INDIA_CITIES[searchParams.city] ? searchParams.city : null;
+  const top = searchParams.top === '1';
   const days = ['4', '7', '30'].includes(searchParams.days) ? Number(searchParams.days) : null;
   const q = typeof searchParams.q === 'string' ? searchParams.q.trim().slice(0, 80) || null : null;
   const problemId = parseInt(searchParams.problem, 10) || null;
@@ -68,6 +69,7 @@ export default async function JobsPage({ searchParams }) {
   let tab;
   let byProblem = [];
   let awaiting = 0;
+  let topTech = [];
   let plan = { signedIn: false, plus: false };
   try {
     plan = await plusStatus();
@@ -79,7 +81,7 @@ export default async function JobsPage({ searchParams }) {
       roleFacets(),
       listJobs().catch(() => []),
     ]);
-    tab = problemId || companyId
+    tab = problemId || companyId || top
       ? 'all'
       : ['all', 'problems'].includes(searchParams.tab)
         ? searchParams.tab
@@ -92,12 +94,13 @@ export default async function JobsPage({ searchParams }) {
     if (companyId) [focusCompany] = await sql`SELECT id, name FROM companies WHERE id = ${companyId}`;
 
     const focus = focusProblem ? [focusProblem.id] : tab === 'for-you' ? cared : null;
-    const filters = { kind, country, remote, industry, q, level, days, city, companyId: focusCompany?.id || null, limit: PAGE, offset: (page - 1) * PAGE };
+    const filters = { kind, country, remote, industry, q, level, days, city, top, companyId: focusCompany?.id || null, limit: PAGE, offset: (page - 1) * PAGE };
     if (tab === 'problems') {
       [byProblem, awaiting] = await Promise.all([problemsWithRoles({ q, industry }), problemsAwaitingMatches()]);
     } else if (!(tab === 'for-you' && !focusProblem && cared.length === 0)) {
       result = await listRoles({ ...filters, focus });
     }
+    if (top) topTech = await topTechCompanies().catch(() => []);
     if (tab === 'for-you') {
       [caredList, picker] = await Promise.all([
         listCaredProblems(cared),
@@ -119,6 +122,7 @@ export default async function JobsPage({ searchParams }) {
     level,
     days,
     city,
+    top: top ? '1' : null,
     industry,
     q,
     problem: focusProblem?.id || null,
@@ -132,7 +136,7 @@ export default async function JobsPage({ searchParams }) {
   const shownRoles = gated ? result.roles.slice(0, FREE_MATCHES) : result.roles;
   const lockedCount = gated ? result.total - FREE_MATCHES : 0;
   const pages = gated ? 1 : Math.ceil(result.total / PAGE);
-  const filtered = Boolean(kind || country || remote || industry || q || level || days || city);
+  const filtered = Boolean(kind || country || remote || industry || q || level || days || city || top);
 
   return (
     <div className="pt-12">
@@ -317,6 +321,9 @@ export default async function JobsPage({ searchParams }) {
             <Link href={href(current, { remote: remote ? null : '1', page: null })} className={remote ? 'chip-on' : 'chip'}>
               🏠 Remote
             </Link>
+            <Link href={href(current, { top: top ? null : '1', company: null, page: null })} className={top ? 'chip-on' : 'chip'}>
+              🏢 AI labs &amp; big tech
+            </Link>
           </div>
           <form action="/jobs" method="get" className="grid gap-2 sm:grid-cols-2 lg:grid-cols-[minmax(0,1fr)_170px_170px_150px_170px_auto]">
             {current.tab && <input type="hidden" name="tab" value={current.tab} />}
@@ -324,6 +331,7 @@ export default async function JobsPage({ searchParams }) {
             {focusCompany && <input type="hidden" name="company" value={focusCompany.id} />}
             {level && <input type="hidden" name="level" value={level} />}
             {days && <input type="hidden" name="days" value={days} />}
+            {top && <input type="hidden" name="top" value="1" />}
             <input name="q" defaultValue={q || ''} className="input" placeholder="Search roles or startups" maxLength={80} aria-label="Search roles" />
             <select name="kind" defaultValue={kind || ''} className="input" aria-label="Role type">
               <option value="">Any role type</option>
@@ -361,6 +369,33 @@ export default async function JobsPage({ searchParams }) {
               {result.total.toLocaleString('en-IN')} matching role{result.total === 1 ? '' : 's'}.{' '}
               <Link href={href({ tab: current.tab, problem: current.problem, company: current.company }, {})} className="underline hover:text-ink">Clear filters</Link>
             </p>
+          )}
+
+          {top && topTech.length > 0 && (
+            <div className="mt-4">
+              <p className="label">AI labs &amp; big tech</p>
+              <div className="mt-2 flex flex-wrap gap-2">
+                {topTech.map((t) =>
+                  t.ats === 'link' ? (
+                    <a key={t.id} href={t.token} target="_blank" rel="noopener noreferrer nofollow" className="chip" title={`${t.name} careers site`}>
+                      {t.name} careers ↗
+                    </a>
+                  ) : (
+                    <Link
+                      key={t.id}
+                      href={href(current, { company: focusCompany?.id === t.id ? null : t.id, page: null })}
+                      className={focusCompany?.id === t.id ? 'chip-on' : 'chip'}
+                    >
+                      {t.name} <span className="ml-1 font-mono opacity-70">{t.open_roles}</span>
+                    </Link>
+                  )
+                )}
+              </div>
+              <p className="mt-2 text-xs text-ink2">
+                Roles come straight from each company&apos;s own job board. Google, Meta, Apple, Amazon, Microsoft, Netflix and NVIDIA
+                don&apos;t publish an open job feed, so they open their own careers search.
+              </p>
+            </div>
           )}
 
           {result.roles.length > 0 ? (
