@@ -14,6 +14,15 @@ export function ago(iso) {
   return months <= 1 ? '1 month ago' : `${months} months ago`;
 }
 
+// How long ago Atlas last confirmed the role with the company's job board.
+function checked(iso) {
+  if (!iso) return null;
+  const mins = Math.max(1, Math.round((Date.now() - new Date(iso).getTime()) / 60000));
+  if (mins < 60) return `${mins}m`;
+  const h = Math.round(mins / 60);
+  return h < 48 ? `${h}h` : `${Math.round(h / 24)}d`;
+}
+
 function where(role) {
   if (role.remote && (!role.location || /remote/i.test(role.location))) return 'Remote';
   const loc = (role.location || '').replace(/(,\s*)+,/g, ',') || (role.country ? prettyName(role.country) : null);
@@ -55,6 +64,11 @@ export default function RoleCard({ role, showProblem = true, compact = false, cu
         <span className="min-w-0 truncate font-mono text-xs text-ink2">
           {where(role)}
           {posted ? ` · ${posted}` : ''}
+          {role.checked_at && (
+            <span title="Last confirmed open on the company's own job board" className="text-moss">
+              {' · '}● checked {checked(role.checked_at)} ago
+            </span>
+          )}
         </span>
         <a href={apply} target="_blank" rel="noopener noreferrer nofollow" className="btn-primary shrink-0 px-4 py-2">
           Apply ↗

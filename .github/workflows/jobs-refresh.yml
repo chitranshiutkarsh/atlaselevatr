@@ -1,0 +1,20 @@
+# Keeps Atlas jobs close to real time: every 15 minutes it asks the site to
+# re-read the job boards that are due (boards with open roles every 2 hours,
+# quiet ones twice a day) and to look for new boards. The site itself limits
+# this to one run every 3 minutes, so a stray extra call does no harm.
+name: Refresh jobs
+
+on:
+  schedule:
+    - cron: '*/15 * * * *'
+  workflow_dispatch: {}
+
+jobs:
+  refresh:
+    runs-on: ubuntu-latest
+    timeout-minutes: 3
+    steps:
+      - name: Ask atlaselevatr.in to refresh jobs
+        run: |
+          curl -sS -X POST --max-time 70 https://atlaselevatr.in/api/jobs/refresh \
+            -H 'User-Agent: atlas-jobs-refresh (github actions)' || true

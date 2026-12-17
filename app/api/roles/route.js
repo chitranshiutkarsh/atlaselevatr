@@ -1,4 +1,5 @@
 import { listRoles } from '@/lib/roles';
+import { ensureFresh } from '@/lib/careers';
 import { CONTINENT_OF } from '@/lib/geo';
 import { INDIA_CITIES } from '@/lib/india-cities';
 import { jsonError } from '@/lib/security';
@@ -15,6 +16,8 @@ export async function GET(request) {
   if (!companyId && !country && !city) return jsonError('Pick a startup or a place.');
   const limit = Math.min(Math.max(parseInt(p.get('limit') || '8', 10) || 8, 1), 50);
   try {
+    // Opening a startup's roles re-reads its board if it is over 30 minutes old.
+    if (companyId) await ensureFresh(companyId, 30);
     const { roles, total } = await listRoles({ companyId, country: city ? null : country, city, limit });
     return Response.json(
       {
@@ -27,10 +30,11 @@ export async function GET(request) {
           remote: r.remote,
           kind: r.kind,
           posted_at: r.posted_at,
+          checked_at: r.checked_at,
           apply: `/go/role/${r.id}`,
         })),
       },
-      { headers: { 'Cache-Control': 'public, s-maxage=120, stale-while-revalidate=600' } }
+      { headers: { 'Cache-Control': 'public, s-maxage=60, stale-while-revalidate=120' } }
     );
   } catch (err) {
     console.error(err);
