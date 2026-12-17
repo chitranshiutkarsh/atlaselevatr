@@ -2,7 +2,6 @@ import Link from 'next/link';
 import Atlas from '@/components/Atlas';
 import SetupNotice from '@/components/SetupNotice';
 import RoleCard from '@/components/RoleCard';
-import JobsRefreshPing from '@/components/JobsRefreshPing';
 import { getAtlasData, getStats } from '@/lib/queries';
 import { jobsStats, listRoles } from '@/lib/roles';
 
@@ -49,7 +48,6 @@ export default async function Home() {
 
   return (
     <>
-      <JobsRefreshPing />
       <section className="pt-12 sm:pt-16">
         <p className="label">Work on problems that matter to you</p>
         <h1 className="mt-3 max-w-3xl font-display text-4xl font-semibold leading-[1.05] tracking-tight sm:text-6xl">

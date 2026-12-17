@@ -2,13 +2,11 @@ import Link from 'next/link';
 import SetupNotice from '@/components/SetupNotice';
 import RoleCard from '@/components/RoleCard';
 import CareButton from '@/components/CareButton';
-import JobsRefreshPing from '@/components/JobsRefreshPing';
 import { listJobs } from '@/lib/queries';
 import { topTechCompanies, caredProblemIds, listCaredProblems, listRoles, pickerProblems, roleFacets, jobsStats, problemsWithRoles, problemsAwaitingMatches } from '@/lib/roles';
 import { getUserId } from '@/lib/auth';
 import { FREE_MATCHES, PLANS, inr, plusStatus } from '@/lib/plus';
 import { features } from '@/lib/features';
-import { ensureFresh } from '@/lib/careers';
 import { getVisitorId } from '@/lib/security';
 import { db } from '@/lib/db';
 import { ROLE_KINDS } from '@/lib/careers-core';
@@ -94,7 +92,6 @@ export default async function JobsPage({ searchParams }) {
     if (problemId) [focusProblem] = await sql`SELECT id, title, votes, cares FROM problems WHERE id = ${problemId} AND status = 'live'`;
     if (companyId) [focusCompany] = await sql`SELECT id, name FROM companies WHERE id = ${companyId}`;
     // Looking at one startup's roles: re-read its board first if it is over 30 minutes old.
-    if (focusCompany) await ensureFresh(focusCompany.id, 30);
 
     const focus = focusProblem ? [focusProblem.id] : tab === 'for-you' ? cared : null;
     const filters = { kind, country, remote, industry, q, level, days, city, top, companyId: focusCompany?.id || null, limit: PAGE, offset: (page - 1) * PAGE };
@@ -143,7 +140,6 @@ export default async function JobsPage({ searchParams }) {
 
   return (
     <div className="pt-12">
-      <JobsRefreshPing />
       <p className="label">Jobs</p>
       <h1 className="mt-2 max-w-3xl font-display text-4xl font-semibold leading-[1.05] tracking-tight sm:text-5xl">
         Get paid to work on the problems you <span className="italic text-signal">care about</span>.

@@ -1,20 +1,25 @@
-# Keeps Atlas jobs close to real time: every 15 minutes it asks the site to
-# re-read the job boards that are due (boards with open roles every 2 hours,
-# quiet ones twice a day) and to look for new boards. The site itself limits
-# this to one run every 3 minutes, so a stray extra call does no harm.
-name: Refresh jobs
+# Nightly jobs refresh for Atlas: at 2:00 AM India time it asks the site to re-read
+# every company job board, repeating until none are left, so each morning shows
+# fresh openings and roles the companies removed are gone.
+name: Nightly jobs refresh
 
 on:
   schedule:
-    - cron: '*/15 * * * *'
+    - cron: '30 20 * * *' # 20:30 UTC = 2:00 AM IST
   workflow_dispatch: {}
 
 jobs:
   refresh:
     runs-on: ubuntu-latest
-    timeout-minutes: 3
+    timeout-minutes: 75
     steps:
-      - name: Ask atlaselevatr.in to refresh jobs
+      - name: Re-read every job board
         run: |
-          curl -sS -X POST --max-time 70 https://atlaselevatr.in/api/jobs/refresh \
-            -H 'User-Agent: atlas-jobs-refresh (github actions)' || true
+          for i in $(seq 1 60); do
+            out=$(curl -sS -X POST --max-time 75 https://atlaselevatr.in/api/jobs/refresh \
+              -H 'User-Agent: atlas-nightly-refresh (github actions)' || echo '{}')
+            echo "run $i: $out"
+            left=$(echo "$out" | grep -o '"remaining":[0-9]*' | cut -d: -f2)
+            if [ "$left" = "0" ]; then echo "All boards refreshed."; break; fi
+            sleep 5
+          done
