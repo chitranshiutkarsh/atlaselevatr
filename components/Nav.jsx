@@ -12,6 +12,8 @@ const LINKS = [
   { href: '/problems', label: 'Problems' },
   { href: '/startups', label: 'Startups' },
   { href: '/jobs', label: 'Jobs' },
+  { href: '/ask', label: 'Ask AI' },
+  { href: '/resume', label: 'Resume' },
   { href: '/plans', label: 'Plans' },
   { href: '/studio', label: 'My story' },
 ];
