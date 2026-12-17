@@ -20,12 +20,12 @@ function ago(iso) {
 }
 
 // One answer: the agent's words, then the roles, problems and startups it found.
-function Answer({ a }) {
+export function Answer({ a, compact = false }) {
   return (
     <div className="space-y-3">
       <p className="whitespace-pre-line text-[15px] leading-relaxed">{a.answer}</p>
       {a.roles?.length > 0 && (
-        <ul className="grid gap-2 sm:grid-cols-2">
+        <ul className={`grid gap-2 ${compact ? "" : "sm:grid-cols-2"}`}>
           {a.roles.map((r) => (
             <li key={`r${r.id}`} className="flex items-center justify-between gap-3 rounded-xl border border-ink/10 bg-white p-3">
               <div className="min-w-0">
@@ -39,7 +39,7 @@ function Answer({ a }) {
         </ul>
       )}
       {a.problems?.length > 0 && (
-        <ul className="grid gap-2 sm:grid-cols-2">
+        <ul className={`grid gap-2 ${compact ? "" : "sm:grid-cols-2"}`}>
           {a.problems.map((p) => (
             <li key={`p${p.id}`}>
               <Link href={p.url} className="block rounded-xl border border-ink/10 bg-white p-3 hover:border-signal/50">
@@ -51,7 +51,7 @@ function Answer({ a }) {
         </ul>
       )}
       {a.startups?.length > 0 && (
-        <ul className="grid gap-2 sm:grid-cols-2">
+        <ul className={`grid gap-2 ${compact ? "" : "sm:grid-cols-2"}`}>
           {a.startups.map((s) => (
             <li key={`s${s.id}`} className="rounded-xl border border-ink/10 bg-white p-3">
               <p className="text-sm font-semibold">{s.name}</p>

@@ -1,5 +1,6 @@
 import { Fraunces, Inter, JetBrains_Mono } from 'next/font/google';
 import Nav from '@/components/Nav';
+import ChatWidget from '@/components/ChatWidget';
 import Footer from '@/components/Footer';
 import LaunchBanner from '@/components/LaunchBanner';
 import { features } from '@/lib/features';
@@ -41,6 +42,7 @@ export default function RootLayout({ children }) {
         {features().plus && <LaunchBanner />}
         <Nav signedIn={Boolean(getUserId())} signInOn={features().email} plansOn={features().plus} />
         <main className="mx-auto w-full max-w-6xl px-4 pb-20 sm:px-6">{children}</main>
+        <ChatWidget />
         <Footer />
       </body>
     </html>
