@@ -1,7 +1,7 @@
 import { runJobsRefresh } from '@/lib/careers';
 
 export const dynamic = 'force-dynamic';
-export const maxDuration = 300;
+export const maxDuration = 60;
 
 // Daily (see vercel.json): refresh every verified careers board, so closed roles
 // drop off and new ones appear. Every 4th day it also runs a deep sweep that looks
@@ -16,7 +16,7 @@ export async function GET(request) {
   try {
     const sweep = Math.floor(Date.now() / 86400000) % SWEEP_EVERY_DAYS === 0;
     const result = await runJobsRefresh(
-      sweep ? { budgetMs: 285000, discover: 2000, matchMax: 400 } : { budgetMs: 270000, discover: 600, matchMax: 200 }
+      sweep ? { budgetMs: 55000, discover: 200, matchMax: 60 } : { budgetMs: 55000, discover: 60, matchMax: 30 }
     );
     return Response.json({ sweep, ...result });
   } catch (err) {

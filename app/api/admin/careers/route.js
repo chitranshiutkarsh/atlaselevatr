@@ -3,7 +3,7 @@ import { addCareersLink, runJobsRefresh } from '@/lib/careers';
 import { isAdmin, jsonError } from '@/lib/security';
 
 export const dynamic = 'force-dynamic';
-export const maxDuration = 300;
+export const maxDuration = 60;
 
 // Admin: add a careers link for a startup (goes live at once), or run the
 // import now ({ run: true }).
@@ -13,7 +13,7 @@ export async function POST(request) {
 
   if (body.run) {
     try {
-      return Response.json(await runJobsRefresh({ budgetMs: 240000, discover: 400, matchMax: 200 }));
+      return Response.json(await runJobsRefresh({ budgetMs: 55000, discover: 80, matchMax: 40 }));
     } catch (err) {
       console.error(err);
       return jsonError('The import failed. Check the logs.', 500);

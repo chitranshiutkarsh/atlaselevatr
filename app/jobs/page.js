@@ -166,7 +166,7 @@ export default async function JobsPage({ searchParams }) {
               · {stats.new_roles.toLocaleString('en-IN')} new in the last 4 days
             </Link>
           )}
-          <span>· roles refresh daily, new startups&apos; jobs added every 4 days</span>
+          <span>· each role is re-checked when you click Apply</span>
         </p>
       )}
 

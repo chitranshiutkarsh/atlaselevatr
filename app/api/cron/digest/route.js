@@ -2,7 +2,7 @@ import { sendDueDigests } from '@/lib/digest';
 import { emailConfigured } from '@/lib/auth';
 
 export const dynamic = 'force-dynamic';
-export const maxDuration = 300;
+export const maxDuration = 60;
 
 // Called weekly by Vercel Cron (see vercel.json). Vercel sends
 // "Authorization: Bearer <CRON_SECRET>" when CRON_SECRET is set.

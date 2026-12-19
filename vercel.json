@@ -1,12 +1,1 @@
-{
-  "crons": [
-    {
-      "path": "/api/cron/digest",
-      "schedule": "30 3 * * 1"
-    },
-    {
-      "path": "/api/cron/jobs",
-      "schedule": "0 1 * * *"
-    }
-  ]
-}
+{}
