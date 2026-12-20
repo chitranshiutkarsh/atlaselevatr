@@ -10,7 +10,7 @@ export const maxDuration = 60;
 // the day does almost nothing, and only one run happens at a time.
 async function handle() {
   try {
-    return Response.json(await runJobsRefresh({ budgetMs: 50000, discover: 40, matchMax: 30, boards: 300 }));
+    return Response.json(await runJobsRefresh({ budgetMs: 22000, discover: 15, matchMax: 10, boards: 150 }));
   } catch (err) {
     console.error(err);
     return Response.json({ error: 'Refresh failed' }, { status: 500 });

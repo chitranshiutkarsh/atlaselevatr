@@ -16,7 +16,7 @@ export async function GET(request) {
   try {
     const sweep = Math.floor(Date.now() / 86400000) % SWEEP_EVERY_DAYS === 0;
     const result = await runJobsRefresh(
-      sweep ? { budgetMs: 55000, discover: 200, matchMax: 60 } : { budgetMs: 55000, discover: 60, matchMax: 30 }
+      sweep ? { budgetMs: 22000, discover: 60, matchMax: 20 } : { budgetMs: 22000, discover: 20, matchMax: 10 }
     );
     return Response.json({ sweep, ...result });
   } catch (err) {

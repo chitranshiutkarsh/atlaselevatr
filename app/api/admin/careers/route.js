@@ -13,7 +13,7 @@ export async function POST(request) {
 
   if (body.run) {
     try {
-      return Response.json(await runJobsRefresh({ budgetMs: 55000, discover: 80, matchMax: 40 }));
+      return Response.json(await runJobsRefresh({ budgetMs: 22000, discover: 20, matchMax: 10 }));
     } catch (err) {
       console.error(err);
       return jsonError('The import failed. Check the logs.', 500);

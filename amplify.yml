@@ -1,0 +1,22 @@
+# AWS Amplify Hosting build for Atlas (Next.js server-rendered app).
+# Amplify only hands environment variables to the build, not to the running
+# site, so the build copies the ones Atlas needs into .env.production.
+version: 1
+frontend:
+  phases:
+    preBuild:
+      commands:
+        - npm ci || npm install
+    build:
+      commands:
+        - env | grep -E '^(DATABASE_URL|POSTGRES_URL|ADMIN_PASSWORD|HASH_SECRET|ANTHROPIC_API_KEY|ATLAS_AI_MODEL|CRON_SECRET|RESEND_API_KEY|EMAIL_FROM|NEXT_PUBLIC_SITE_URL|NEXT_PUBLIC_PARENT_BRAND|DATA_BUDGET_MS|DATA_RETRY_MS)=' >> .env.production || true
+        - echo "BUILD_SHA=${AWS_COMMIT_ID}" >> .env.production
+        - npm run build
+  artifacts:
+    baseDirectory: .next
+    files:
+      - '**/*'
+  cache:
+    paths:
+      - .next/cache/**/*
+      - node_modules/**/*

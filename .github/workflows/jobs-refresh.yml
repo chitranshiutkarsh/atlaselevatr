@@ -17,8 +17,8 @@ jobs:
     steps:
       - name: Re-read every job board
         run: |
-          for i in $(seq 1 60); do
-            out=$(curl -sS -X POST --max-time 75 https://atlaselevatr.in/api/jobs/refresh \
+          for i in $(seq 1 150); do
+            out=$(curl -sS -X POST --max-time 40 https://atlaselevatr.in/api/jobs/refresh \
               -H 'User-Agent: atlas-jobs-refresh (github actions)' || echo '{}')
             echo "run $i: $out"
             left=$(echo "$out" | grep -o '"remaining":[0-9]*' | cut -d: -f2)
